@@ -27,7 +27,7 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(3.0f, BLAST_PROOF)
                     .noOcclusion()
-                    .pushReaction(PushReaction.BLOCK)));
+                    .pushReaction(PushReaction.IMMOVEABLE)));
 
     public static final SecurityDoorBlock SECURITY_DOOR = Registry.register(BuiltInRegistries.BLOCK, DOOR_KEY,
             new SecurityDoorBlock(BlockBehaviour.Properties.of()
@@ -37,7 +37,7 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(5.0f, BLAST_PROOF)
                     .noOcclusion()
-                    .pushReaction(PushReaction.BLOCK)));
+                    .pushReaction(PushReaction.IMMOVEABLE)));
 
     public static final BlockEntityType<KeycardReaderBlockEntity> READER_BE = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, KrieseKeycards.id("keycard_reader"),
