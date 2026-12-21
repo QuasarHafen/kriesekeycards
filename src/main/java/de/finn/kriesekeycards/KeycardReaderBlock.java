@@ -99,20 +99,6 @@ public class KeycardReaderBlock extends BaseEntityBlock {
 
         UUID cardId = KeycardItem.getOrCreateId(stack);
 
-        if (player.isShiftKeyDown()) {
-            if (!Protection.canManage(player, reader)) {
-                msg(player, Component.literal("Nur " + reader.ownerName() + " kann diesen Reader einstellen.").withStyle(ChatFormatting.RED));
-                return InteractionResult.SUCCESS;
-            }
-            boolean learned = reader.toggleCard(cardId);
-            msg(player, Component.literal(learned
-                            ? "Karte " + KeycardItem.shortId(cardId) + " angelernt (" + reader.cardCount() + " Karten)"
-                            : "Karte " + KeycardItem.shortId(cardId) + " vergessen (" + reader.cardCount() + " Karten)")
-                    .withStyle(learned ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
-            sound(server, pos, SoundEvents.NOTE_BLOCK_PLING.value(), learned ? 1.6f : 0.8f);
-            return InteractionResult.SUCCESS;
-        }
-
         if (reader.accepts(cardId, card.level())) {
             int opened = openDoors(server, pos, reader, player);
             setStatus(server, pos, state, ReaderStatus.GRANTED);
@@ -133,21 +119,43 @@ public class KeycardReaderBlock extends BaseEntityBlock {
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof KeycardReaderBlockEntity reader)) return InteractionResult.PASS;
 
-        if (player.isShiftKeyDown() && Protection.canManage(player, reader)) {
-            int min = reader.cycleMinLevel();
-            msg(player, Component.literal(min == 0
-                    ? "Stufen-Modus aus - nur angelernte Karten oeffnen"
-                    : "Mindeststufe: " + min + " - jede Karte ab Stufe " + min + " oeffnet").withStyle(ChatFormatting.AQUA));
-            sound(server, pos, SoundEvents.NOTE_BLOCK_HAT.value(), 1.0f + min * 0.15f);
-            return InteractionResult.SUCCESS;
-        }
-
         player.sendSystemMessage(Component.literal("Keycard-Reader von " + reader.ownerName()).withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.literal(" Mindeststufe: " + (reader.minLevel() == 0 ? "aus" : reader.minLevel())
                 + "  |  Angelernte Karten: " + reader.cardCount()).withStyle(ChatFormatting.GRAY));
         if (Protection.canManage(player, reader)) {
             player.sendSystemMessage(Component.literal(" Schleichen + Rechtsklick: Stufe aendern  |  Schleichen + Karte: anlernen/vergessen")
                     .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Schleichen + Rechtsklick. Wird ueber UseBlockCallback aufgerufen, weil Vanilla beim Schleichen
+     * mit Item in der Hand die Block-Interaktion ueberspringt.
+     */
+    public static InteractionResult onSneakUse(ServerLevel level, BlockPos pos, Player player, ItemStack stack) {
+        if (!(level.getBlockEntity(pos) instanceof KeycardReaderBlockEntity reader)) return InteractionResult.PASS;
+        boolean isCard = stack.getItem() instanceof KeycardItem;
+        if (!isCard && !stack.isEmpty()) return InteractionResult.PASS; // z. B. Bloecke normal platzieren
+
+        if (!Protection.canManage(player, reader)) {
+            msg(player, Component.literal("Nur " + reader.ownerName() + " kann diesen Reader einstellen.").withStyle(ChatFormatting.RED));
+            return InteractionResult.SUCCESS;
+        }
+
+        if (isCard) {
+            UUID cardId = KeycardItem.getOrCreateId(stack);
+            boolean learned = reader.toggleCard(cardId);
+            msg(player, Component.literal((learned ? "Karte " + KeycardItem.shortId(cardId) + " angelernt"
+                            : "Karte " + KeycardItem.shortId(cardId) + " vergessen") + " (" + reader.cardCount() + " Karten)")
+                    .withStyle(learned ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+            sound(level, pos, SoundEvents.NOTE_BLOCK_PLING.value(), learned ? 1.6f : 0.8f);
+        } else {
+            int min = reader.cycleMinLevel();
+            msg(player, Component.literal(min == 0
+                    ? "Stufen-Modus aus - nur angelernte Karten oeffnen"
+                    : "Mindeststufe: " + min + " - jede Karte ab Stufe " + min + " oeffnet").withStyle(ChatFormatting.AQUA));
+            sound(level, pos, SoundEvents.NOTE_BLOCK_HAT.value(), 1.0f + min * 0.15f);
         }
         return InteractionResult.SUCCESS;
     }
