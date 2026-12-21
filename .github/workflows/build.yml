@@ -7,6 +7,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -54,6 +57,26 @@ jobs:
           path: |
             build.log
             javap.txt
+
+      # Testlauf: Dedizierter Server muss mit der Mod starten
+      - name: Server-Starttest
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
+          (timeout 600 gradle runServer --no-daemon > server.log 2>&1 &) 
+          for i in $(seq 1 120); do grep -q 'Done (' server.log && break; grep -qE 'Crash report|Exception in server tick|Failed to start' server.log && break; sleep 5; done
+          pkill -f 'net.fabricmc' || true; sleep 3
+          grep -iE 'kriesekeycards|Done \(|error|exception' server.log | grep -v 'Using deprecated' | head -40
+          grep -q 'Done (' server.log
+
+      - name: JAR auf Branch dist legen
+        if: success() && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p /tmp/dist && cp build/libs/*.jar /tmp/dist/
+          cd /tmp/dist && rm -f *-sources.jar
+          git init -q -b dist && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "JAR ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dist
 
       - uses: actions/upload-artifact@v4
         if: success()
