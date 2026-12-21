@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:redstone",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "kriesekeycards:keycard_4",
+    "count": 1
+  }
+}

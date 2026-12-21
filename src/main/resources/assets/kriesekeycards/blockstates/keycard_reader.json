@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,status=idle": {
+      "model": "kriesekeycards:block/keycard_reader_idle"
+    },
+    "facing=north,status=granted": {
+      "model": "kriesekeycards:block/keycard_reader_granted"
+    },
+    "facing=north,status=denied": {
+      "model": "kriesekeycards:block/keycard_reader_denied"
+    },
+    "facing=east,status=idle": {
+      "model": "kriesekeycards:block/keycard_reader_idle",
+      "y": 90
+    },
+    "facing=east,status=granted": {
+      "model": "kriesekeycards:block/keycard_reader_granted",
+      "y": 90
+    },
+    "facing=east,status=denied": {
+      "model": "kriesekeycards:block/keycard_reader_denied",
+      "y": 90
+    },
+    "facing=south,status=idle": {
+      "model": "kriesekeycards:block/keycard_reader_idle",
+      "y": 180
+    },
+    "facing=south,status=granted": {
+      "model": "kriesekeycards:block/keycard_reader_granted",
+      "y": 180
+    },
+    "facing=south,status=denied": {
+      "model": "kriesekeycards:block/keycard_reader_denied",
+      "y": 180
+    },
+    "facing=west,status=idle": {
+      "model": "kriesekeycards:block/keycard_reader_idle",
+      "y": 270
+    },
+    "facing=west,status=granted": {
+      "model": "kriesekeycards:block/keycard_reader_granted",
+      "y": 270
+    },
+    "facing=west,status=denied": {
+      "model": "kriesekeycards:block/keycard_reader_denied",
+      "y": 270
+    }
+  }
+}

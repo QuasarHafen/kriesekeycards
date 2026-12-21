@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "kriesekeycards:block/keycard_reader_idle"
+  }
+}

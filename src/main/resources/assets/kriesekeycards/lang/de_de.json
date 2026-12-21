@@ -1,0 +1,11 @@
+{
+  "block.kriesekeycards.keycard_reader": "Keycard-Reader",
+  "block.kriesekeycards.security_door": "Sicherheitst\u00fcr",
+  "tooltip.kriesekeycards.level": "Sicherheitsstufe %s",
+  "tooltip.kriesekeycards.id": "Karten-ID: %s",
+  "item.kriesekeycards.keycard_1": "Keycard (Stufe 1)",
+  "item.kriesekeycards.keycard_2": "Keycard (Stufe 2)",
+  "item.kriesekeycards.keycard_3": "Keycard (Stufe 3)",
+  "item.kriesekeycards.keycard_4": "Keycard (Stufe 4)",
+  "item.kriesekeycards.keycard_5": "Keycard (Stufe 5)"
+}

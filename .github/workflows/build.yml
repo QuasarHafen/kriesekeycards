@@ -1,0 +1,61 @@
+# Baut die Mod bei jedem Push, damit kaputte Commits sofort auffallen.
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      # Loom 1.20.x braucht mindestens Gradle 9.9
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "9.9.0"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Fehler zusammenfassen
+        if: failure()
+        run: |
+          grep -E "error:|What went wrong|Could not|> .*(not|failed|Failed)|Caused by" build.log | grep -v "^\s*at " | head -40 > errors.txt || true
+          msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g' errors.txt)
+          echo "::error title=Build::${msg}"
+
+      # Bei Fehlern: Signaturen der wichtigsten Minecraft-Klassen ausgeben (hilft beim Anpassen an neue Versionen)
+      - name: API-Signaturen
+        if: failure()
+        run: |
+          jar=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' -o -name 'minecraft-common*.jar' 2>/dev/null | grep -v sources | head -1)
+          echo "JAR: $jar"
+          for c in world.level.block.DoorBlock world.level.block.Block world.level.block.state.BlockBehaviour world.level.block.BaseEntityBlock world.level.block.entity.BlockEntity world.level.block.entity.BlockEntityType world.level.storage.ValueInput world.level.storage.ValueOutput world.level.block.HorizontalDirectionalBlock world.item.DoubleHighBlockItem world.item.Item 'world.level.block.state.BlockBehaviour$Properties'; do
+            javap -cp "$jar" "net.minecraft.$c" || true
+          done > javap.txt 2>&1
+          find ~/.gradle -name 'fabric-object-builder*.jar' | head -1 | xargs -I{} unzip -l {} | grep -i blockentity >> javap.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: debug
+          path: |
+            build.log
+            javap.txt
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: kriesekeycards-jar
+          path: build/libs/*.jar

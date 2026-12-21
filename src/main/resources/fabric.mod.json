@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "kriesekeycards",
+  "version": "${version}",
+  "name": "Kriese Keycards",
+  "description": "Keycards (Stufe 1-5), Keycard-Reader und Sicherheitstueren, die sich nur mit der richtigen Karte oeffnen lassen.",
+  "authors": ["Finn"],
+  "license": "MIT",
+  "icon": "assets/kriesekeycards/textures/item/keycard_5.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["de.finn.kriesekeycards.KrieseKeycards"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "${minecraft_range}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
