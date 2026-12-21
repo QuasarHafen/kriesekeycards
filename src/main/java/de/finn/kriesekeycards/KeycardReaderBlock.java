@@ -1,6 +1,5 @@
 package de.finn.kriesekeycards;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,7 +40,6 @@ import java.util.UUID;
  * - Rechtsklick mit leerer Hand: Infos anzeigen
  */
 public class KeycardReaderBlock extends BaseEntityBlock {
-    public static final MapCodec<KeycardReaderBlock> CODEC = simpleCodec(KeycardReaderBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<ReaderStatus> STATUS = EnumProperty.create("status", ReaderStatus.class);
 
@@ -53,11 +51,6 @@ public class KeycardReaderBlock extends BaseEntityBlock {
     public KeycardReaderBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STATUS, ReaderStatus.IDLE));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

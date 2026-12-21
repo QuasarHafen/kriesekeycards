@@ -41,10 +41,11 @@ jobs:
         run: |
           jar=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' -o -name 'minecraft-common*.jar' 2>/dev/null | grep -v sources | head -1)
           echo "JAR: $jar"
-          for c in world.level.block.DoorBlock world.level.block.Block world.level.block.state.BlockBehaviour world.level.block.BaseEntityBlock world.level.block.entity.BlockEntity world.level.block.entity.BlockEntityType world.level.storage.ValueInput world.level.storage.ValueOutput world.level.block.HorizontalDirectionalBlock world.item.DoubleHighBlockItem world.item.Item 'world.level.block.state.BlockBehaviour$Properties'; do
+          for c in world.level.material.PushReaction world.level.block.DoorBlock world.level.block.Block world.level.block.state.BlockBehaviour world.level.block.BaseEntityBlock world.level.block.entity.BlockEntity world.level.block.entity.BlockEntityType world.level.storage.ValueInput world.level.storage.ValueOutput world.level.block.HorizontalDirectionalBlock world.item.DoubleHighBlockItem world.item.Item 'world.level.block.state.BlockBehaviour$Properties'; do
             javap -cp "$jar" "net.minecraft.$c" || true
           done > javap.txt 2>&1
           find ~/.gradle -name 'fabric-object-builder*.jar' | head -1 | xargs -I{} unzip -l {} | grep -i blockentity >> javap.txt || true
+          cat javap.txt
 
       - uses: actions/upload-artifact@v4
         if: failure()

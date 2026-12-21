@@ -1,6 +1,5 @@
 package de.finn.kriesekeycards;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -25,16 +24,10 @@ import net.minecraft.world.level.redstone.Orientation;
  * Schliesst nach kurzer Zeit automatisch wieder.
  */
 public class SecurityDoorBlock extends DoorBlock implements EntityBlock {
-    public static final MapCodec<SecurityDoorBlock> CODEC = simpleCodec(SecurityDoorBlock::new);
 
     public SecurityDoorBlock(Properties properties) {
         // IRON: nicht per Hand und nicht per Windladung zu oeffnen
         super(BlockSetType.IRON, properties);
-    }
-
-    @Override
-    public MapCodec<? extends DoorBlock> codec() {
-        return CODEC;
     }
 
     public static BlockPos lowerPos(BlockState state, BlockPos pos) {
